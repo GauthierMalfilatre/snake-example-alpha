@@ -85,7 +85,7 @@ class Snake:
     def __grow(self, *args):
         self.__body.append(self.__body[-1])
         # FIXME: yeah i know this is awful but idc
-        self.__trig -= 0.01
+        self.__trig -= 0.02
 
     def update_dir(self, dir: tuple[int, int]) -> bool:
         if dir[1] == -self.__dir[1] or dir[0] == -self.__dir[0]: return

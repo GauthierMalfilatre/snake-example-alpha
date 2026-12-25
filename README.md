@@ -12,4 +12,4 @@ Features montrées par ce script:
 - Surveiller les touches avec `press` / `release`
 - Gestion du flag `dirty` pour éviter le redessin inutile des scenes
 
-> Awoo
+\> Awoo

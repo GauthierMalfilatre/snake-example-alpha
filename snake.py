@@ -107,8 +107,10 @@ class Snake:
         return dirty
 
     def render(self):
-        for p in self.__body:
-            fill_rect(p[0] * self.__size[0], p[1] * self.__size[1], *self.__size, "#e455ae")
+        # for p in self.__body:
+        #     fill_rect(p[0] * self.__size[0], p[1] * self.__size[1], *self.__size, "#e455ae")
+        alpha.draw_sprites([("snake_body", p[0] * self.__size[0] - 3, p[1] * self.__size[1] - 3) for p in self.__body[1:]])
+        alpha.draw_sprite("snake_head", -3 + self.__body[0][0] * self.__size[0], self.__body[0][1] * self.__size[1] - 3)
 
 class GameOver(alpha.Scene):
     def __init__(self):

@@ -1,5 +1,5 @@
 # Todo but for alpha module in general
-[ ] Scene::on_start base method should mark the scene as dirty
+[ ] Scene::on_start base method should mark the scene as dirty instead of __init__ ?
 [ ] Keyboard::press || Keyboard::release should take more than 1 key as parameter ??
 [ ] Keyboard::any() (new) should return the first key pressed this frame
 [ ] Scene::mark_dirty should not take args

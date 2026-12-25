@@ -32,8 +32,9 @@ GAME_OVER            : str = "game.over"
 RESET_DT             : str = "game.dt.reset"
 
 # TODO: Palette from files :=)
-COLOR_TITLE: str = "#FDF500"
-COLOR_BG   : str = "#1AC5B0"
+COLOR_TITLE  : str = "#FDF500"
+COLOR_BG     : str = "#1AC5B0"
+COLOR_GAME_BG: str = "#710000"
 
 class Apple:
     def __init__(self, bus: alpha.EventBus):
@@ -159,7 +160,7 @@ class Game(alpha.Scene):
     def __update_score(self, evt: alpha.Event):
         """ Update the score """
         self.__score += evt.data.get("ammount", 1)
-        self.mark_dirty(None)
+        self.mark_dirty()
 
     def __on_game_over(self, evt: alpha.Event):
         """ Callback on game over """
@@ -204,7 +205,7 @@ class Game(alpha.Scene):
         now = monotonic()
         dt  = now - self.__last if self.__last is not None else 0
         if (self.__snake.update(dt)):
-            self.mark_dirty(None)
+            self.mark_dirty()
         if self.__snake.pos() == self.__apple.pos():
             app.events.dispatch(APPLE_EATEN)
         self.__last = now
@@ -212,8 +213,8 @@ class Game(alpha.Scene):
     def render(self):
         if not self.is_dirty():
             return
-        fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, "#710000")
-        draw_string(f"$>{self.__score}", 2, 2, COLOR_TITLE, "#710000")
+        fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, COLOR_GAME_BG)
+        draw_string(f"$>{self.__score}", 2, 2, COLOR_TITLE, COLOR_GAME_BG)
         self.__snake.render()
         self.__apple.render()
         super().render()
@@ -253,4 +254,4 @@ def main(debug: bool = False):
     # NOTE: On lance l'application (la game loop est dans l'app)
     app.run()
 
-main()
+main(True)

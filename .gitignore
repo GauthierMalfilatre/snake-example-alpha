@@ -1,0 +1,12 @@
+# IDE
+.vscode/
+.ideas/
+
+# Cache & python
+__pycache__/
+.cache/
+
+# Env
+.env
+.venv/
+venv/

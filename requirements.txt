@@ -1,4 +1,4 @@
-alpha-numworks==1.0.0
+alpha-numworks==1.0.1
 evdev==2.0.0
 ion-numworks==2.1
 kandinsky==2.7.2

@@ -53,7 +53,8 @@ class Apple:
 
     def render(self):
         if (self.__size[0] is not None and self.__size[1] is not None):
-            fill_rect(self.__pos[0] * self.__size[0], self.__pos[1] * self.__size[1], *self.__size, "#CB1DCD")
+            # fill_rect(self.__pos[0] * self.__size[0], self.__pos[1] * self.__size[1], *self.__size, "#CB1DCD")
+            alpha.draw_sprite("apple", -3 + self.__pos[0] * self.__size[0], -3 + self.__pos[1] * self.__size[1])
 
 class Snake:
     def __init__(self, bus: alpha.EventBus):

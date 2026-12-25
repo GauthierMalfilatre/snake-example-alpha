@@ -1,0 +1,9 @@
+alpha-numworks==1.0.0
+evdev==2.0.0
+ion-numworks==2.1
+kandinsky==2.7.2
+pynput==1.8.2
+PySDL2==0.9.17
+pysdl2-dll==2.32.10
+python-xlib==0.33
+six==1.17.0

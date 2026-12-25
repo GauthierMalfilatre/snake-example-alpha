@@ -119,12 +119,14 @@ class GameOver(alpha.Scene):
         super().__init__()
 
     def update(self, app):
+        """ Update de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
         if app.keyboard.release(KEY_OK):
             app.scenes.change(TitleScreen(), app)
         elif app.keyboard.release(KEY_EXE):
             app.scenes.change(Game(), app)
 
     def render(self):
+        """ Rendu de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
         if not self.is_dirty(): return
         fill_rect(0, 0, 320, 222, COLOR_BG)
         draw_string("<G4M3 0V3R/>", (SCREEN_WIDTH - 12 * 10) // 2, 30, COLOR_TITLE, COLOR_BG)
@@ -132,6 +134,7 @@ class GameOver(alpha.Scene):
 
 class ShouldExitGame(alpha.Scene):
     def update(self, app: alpha.App):
+        """ Update de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
         if app.keyboard.release(KEY_OK):
             app.scenes.change(TitleScreen(), app)
         elif app.keyboard.release(KEY_HOME):
@@ -139,6 +142,7 @@ class ShouldExitGame(alpha.Scene):
             app.scenes.pop(app)
 
     def render(self):
+        """ Rendu de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
         if not self.is_dirty(): return
         fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, COLOR_BG)
         draw_string("<3X1T ?/>", (SCREEN_WIDTH - 9 * 10) // 2, 30, COLOR_TITLE, COLOR_BG)
@@ -157,6 +161,7 @@ class Game(alpha.Scene):
         self.__score: int          = 0
         self.__app  : alpha.App    = None
 
+    # NOTE: Callbacks pour les events
     def __update_score(self, evt: alpha.Event):
         """ Update the score """
         self.__score += evt.data.get("ammount", 1)
@@ -187,10 +192,13 @@ class Game(alpha.Scene):
         return super().on_dispose(app)
 
     def update(self, app: alpha.App):
+        """ Update de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
+        # NOTE: Si on vient de relacher la touche "HOME", on pousse la scene "ShouldExitGame"
         if app.keyboard.release(KEY_HOME):
-            print("caca")
+            # NOTE: On "push" la scene. la scene actuelle reste dans l'état normal, on pourrait y revenir après
             app.scenes.push(ShouldExitGame(), app)
 
+        # NOTE: On surveille les clés "LEFT", "UP", "DOWN" et "RIGHT". Avec Keyboard::press, on regarde si on vient de les presser
         # FIXME: This should be done with events ??
         if app.keyboard.press(KEY_LEFT):
             self.__snake.update_dir(DIR_LEFT)
@@ -201,47 +209,66 @@ class Game(alpha.Scene):
         elif app.keyboard.press(KEY_DOWN):
             self.__snake.update_dir(DIR_DOWN)
 
+        # NOTE: Update classique
+
         # NOTE: Calcul du delta T
         now = monotonic()
         dt  = now - self.__last if self.__last is not None else 0
         if (self.__snake.update(dt)):
+            # NOTE: On marque la scene a "dirty" pour la redessiner: le serpent c'est déplacé
             self.mark_dirty()
         if self.__snake.pos() == self.__apple.pos():
+            # NOTE: On dispatch l'event "APPLE_EATEN": les subscribers déclencheront leurs callbacks
             app.events.dispatch(APPLE_EATEN)
         self.__last = now
 
     def render(self):
+        """ Rendu de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
+        # NOTE: Si la scene n'est pas "dirty", on ne dessine rien
         if not self.is_dirty():
             return
+        # NOTE: Sinon, on dessine tout comme normalement
         fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, COLOR_GAME_BG)
         draw_string(f"$>{self.__score}", 2, 2, COLOR_TITLE, COLOR_GAME_BG)
         self.__snake.render()
         self.__apple.render()
+        # NOTE: Marque la scene comme "clean" après un rendu
         super().render()
 
 class TitleScreen(alpha.Scene):
     def __init__(self) -> None:
+        """ Init de notre scene """
         super().__init__()
 
     def on_start(self, app: alpha.App) -> None:
+        """ Appelé quand la scene est créée (SceneManager::change() / SceneManager::push()) """
+        # NOTE: Normalement, les éléments de la scenes nécessitants un accès aux éléments de notre app sont initialisés ici
         print("TitleScreen entered")
 
     def on_dispose(self, app: alpha.App) -> None:
+        """ Appelé quand la scene est quittée (SceneManager::change() / SceneManager::pop())"""
         print("TitleScreen exited")
 
-        # NOTE: Clear l'event bus
+        # NOTE: Clear l'event bus (pour éviter les "dandlings references")
         return super().on_dispose(app)
 
     def update(self, app: alpha.App) -> None:
+        """ Update de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
+        # NOTE: Si on vient de relacher la touche OK, on change de scene, vers "Game"
         if app.keyboard.release(KEY_OK):
             app.scenes.change(Game(), app)
 
     def render(self) -> None:
-        if not self.is_dirty(): return
+        """ Rendu de la scene actuelle, appelé à chaque itération de la boucle de jeu (dans App::run) """
+        # NOTE: Si la scene n'est pas "dirty", on ne dessine rien
+        if not self.is_dirty():
+            return
+        # NOTE: Sinon, on dessine tout normallement
         fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, COLOR_BG)
         draw_string("<Cyb3rSn4k3/>", (SCREEN_WIDTH - 13 * 10) // 2, 20, COLOR_TITLE, COLOR_BG)
         draw_string("b1g-2027", (SCREEN_WIDTH - 8 * 10) // 2, 40, COLOR_TITLE, COLOR_BG)
         draw_string("> PR3SS 0K <", (SCREEN_WIDTH - 12 * 10) // 2, 120, COLOR_TITLE, COLOR_BG)
+        # NOTE: Remet la scene a "clean" une fois tout dessiné
         super().render()
 
 def main(debug: bool = False):
